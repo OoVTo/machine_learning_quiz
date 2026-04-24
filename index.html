@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI & Machine Learning Quiz — Labs 6–10</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #5b8cff;
+    --accent2: #ff6b6b;
+    --accent3: #43e8a0;
+    --accent4: #f5c842;
+    --text: #e8eaf2;
+    --muted: #6b7391;
+    --correct: #43e8a0;
+    --wrong: #ff6b6b;
+    --radius: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(91,140,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(91,140,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, #5b8cff 50%, #43e8a0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 14px;
+  }
+
+  .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-bottom: 40px;
+    position: sticky;
+    top: 16px;
+    z-index: 10;
+  }
+
+  .progress-bar-bg {
+    background: var(--surface2);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .score-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 3px 12px;
+    color: var(--accent3);
+  }
+
+  /* Category labels */
+  .category-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .cat-supervised   { background: rgba(91,140,255,0.15); color: var(--accent); border: 1px solid rgba(91,140,255,0.3); }
+  .cat-unsupervised { background: rgba(245,200,66,0.12); color: var(--accent4); border: 1px solid rgba(245,200,66,0.3); }
+  .cat-semi         { background: rgba(67,232,160,0.12); color: var(--accent3); border: 1px solid rgba(67,232,160,0.3); }
+  .cat-rl           { background: rgba(255,107,107,0.12); color: var(--accent2); border: 1px solid rgba(255,107,107,0.3); }
+
+  /* Question cards */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-card:hover { border-color: rgba(91,140,255,0.25); }
+
+  .question-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .question-text {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .question-text code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: rgba(91,140,255,0.1);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    user-select: none;
+  }
+
+  .option-label:hover { border-color: var(--accent); background: rgba(91,140,255,0.06); }
+
+  .option-label input[type="radio"] { display: none; }
+
+  .option-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.18s;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-text {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #c5c9d8;
+  }
+
+  .option-text code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(91,140,255,0.1);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* Selected state */
+  .option-label.selected {
+    border-color: var(--accent);
+    background: rgba(91,140,255,0.08);
+  }
+  .option-label.selected .option-key {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Result states */
+  .option-label.correct {
+    border-color: var(--correct) !important;
+    background: rgba(67,232,160,0.08) !important;
+  }
+  .option-label.correct .option-key {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #000;
+  }
+
+  .option-label.wrong {
+    border-color: var(--wrong) !important;
+    background: rgba(255,107,107,0.08) !important;
+  }
+  .option-label.wrong .option-key {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+
+  /* Explanation */
+  .explanation {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent3);
+    background: rgba(67,232,160,0.06);
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: #b0f0d5;
+    line-height: 1.6;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .explanation.show { display: block; }
+
+  /* Submit */
+  .submit-wrap {
+    text-align: center;
+    margin-top: 48px;
+  }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #3d6ef0);
+    color: #fff;
+    box-shadow: 0 0 30px rgba(91,140,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(91,140,255,0.5); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    margin-left: 12px;
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  /* Results panel */
+  #results-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    margin-top: 40px;
+    text-align: center;
+  }
+
+  #results-panel.show { display: block; animation: fadeUp 0.5s ease; }
+
+  .score-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    line-height: 1;
+    margin: 16px 0 8px;
+  }
+
+  .score-display span { font-size: 32px; color: var(--muted); }
+
+  .score-msg {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 28px 0;
+  }
+
+  .breakdown-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .breakdown-item .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .breakdown-item .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  /* Divider between sections */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 36px 0 24px;
+  }
+
+  .section-divider hr {
+    flex: 1;
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-divider span {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="tag">St. Paul University Philippines · BSIT</div>
+    <h1>AI & Machine Learning<br>Quiz</h1>
+    <p class="subtitle">Labs 6–10 · Supervised, Unsupervised, Semi-Supervised & Reinforcement Learning · 50 Questions</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progress-text">0 / 50 answered</span>
+      <span class="score-badge" id="live-score">Score: 0</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div id="quiz-form"></div>
+
+  <div class="submit-wrap">
+    <button class="btn btn-primary" onclick="submitQuiz()">Submit Quiz</button>
+    <button class="btn btn-secondary" onclick="resetQuiz()">Reset</button>
+  </div>
+
+  <div id="results-panel">
+    <div class="tag">Results</div>
+    <div class="score-display" id="final-score-display">—</div>
+    <p class="score-msg" id="score-msg"></p>
+    <div class="breakdown" id="breakdown"></div>
+    <button class="btn btn-secondary" onclick="resetQuiz()">Try Again</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+
+  // ── SUPERVISED LEARNING (Labs 6) ──────────────────────────────────────────
+  {
+    cat: "supervised",
+    q: "In Lab 6, what dataset was used to demonstrate supervised learning?",
+    opts: ["MNIST Digits", "Iris Flower", "CIFAR-10", "Boston Housing"],
+    ans: 1,
+    exp: "The Iris dataset (150 flower samples, 3 species) was used."
+  },
+  {
+    cat: "supervised",
+    q: "Which two classification algorithms were trained and compared in Lab 6?",
+    opts: ["SVM and KNN", "Random Forest and Naïve Bayes", "Logistic Regression and Decision Tree", "Neural Network and Linear Regression"],
+    ans: 2,
+    exp: "Both LogisticRegression and DecisionTreeClassifier were trained on the Iris dataset."
+  },
+  {
+    cat: "supervised",
+    q: "What code correctly splits the Iris dataset into 80% training and 20% testing?",
+    opts: [
+      "<code>train_test_split(X, y, test_size=0.8)</code>",
+      "<code>train_test_split(X, y, test_size=0.2, random_state=42)</code>",
+      "<code>train_test_split(X, y, train_size=0.2)</code>",
+      "<code>split(X, y, ratio=0.2)</code>"
+    ],
+    ans: 1,
+    exp: "test_size=0.2 gives an 80/20 split; random_state=42 ensures reproducibility."
+  },
+  {
+    cat: "supervised",
+    q: "What does the confusion matrix diagonal represent?",
+    opts: ["Total number of samples", "Misclassified predictions", "Correctly classified predictions", "Feature importances"],
+    ans: 2,
+    exp: "Diagonal entries = correct predictions; off-diagonal = errors."
+  },
+  {
+    cat: "supervised",
+    q: "According to the Lab 6 pairplot, which features offered the clearest class separability?",
+    opts: ["Sepal length and sepal width", "Petal length and sepal length", "Petal length and petal width", "All features equally"],
+    ans: 2,
+    exp: "Petal length (cm) and petal width (cm) showed the most distinct clustering with minimal overlap."
+  },
+  {
+    cat: "supervised",
+    q: "In Lab 6, what accuracy did BOTH Logistic Regression and Decision Tree achieve?",
+    opts: ["0.85", "0.92", "0.97", "1.0"],
+    ans: 3,
+    exp: "Both models achieved a perfect accuracy of 1.0 on the 30-sample test set."
+  },
+  {
+    cat: "supervised",
+    q: "Which scikit-learn function generates precision, recall, and F1-score for each class?",
+    opts: ["<code>accuracy_score()</code>", "<code>classification_report()</code>", "<code>confusion_matrix()</code>", "<code>cross_val_score()</code>"],
+    ans: 1,
+    exp: "classification_report() outputs precision, recall, and F1-score per class."
+  },
+  {
+    cat: "supervised",
+    q: "What is the primary reason we split data into training and testing sets?",
+    opts: ["To speed up training", "To reduce dataset size", "To evaluate generalization on unseen data and prevent overfitting", "To normalize features"],
+    ans: 2,
+    exp: "The test set acts as an independent benchmark to evaluate real-world predictive accuracy."
+  },
+  {
+    cat: "supervised",
+    q: "In Lab 6, the input features (X) of the Iris dataset include:",
+    opts: ["Only petal length and petal width", "Sepal length, sepal width, petal length, petal width", "Species name only", "Sepal length and sepal width"],
+    ans: 1,
+    exp: "All 4 measurements — sepal length, sepal width, petal length, petal width — form X."
+  },
+  {
+    cat: "supervised",
+    q: "Why do Decision Trees risk overfitting?",
+    opts: ["They are too slow to train", "They can grow complex enough to perfectly memorize training data", "They cannot handle non-linear data", "They require normalized inputs"],
+    ans: 1,
+    exp: "Decision Trees are flexible and can fit training data perfectly, but may fail to generalize."
+  },
+  {
+    cat: "supervised",
+    q: "Which library was used to visualize the Logistic Regression Confusion Matrix in Lab 6?",
+    opts: ["Plotly", "Bokeh", "Seaborn (<code>sns.heatmap</code>)", "Altair"],
+    ans: 2,
+    exp: "sns.heatmap(confusion_matrix(...)) was used with the annot=True parameter."
+  },
+  {
+    cat: "supervised",
+    q: "Logistic Regression is described as working well when:",
+    opts: ["Data has many outliers", "Data classes are linearly separable", "The dataset is very large and unstructured", "Labels are unavailable"],
+    ans: 1,
+    exp: "Logistic Regression is a linear model and performs best when classes can be separated by a line/hyperplane."
+  },
+  {
+    cat: "supervised",
+    q: "Which supervised learning application was listed for the financial sector?",
+    opts: ["Image segmentation", "Fraud detection, credit scoring, and algorithmic trading", "K-Means clustering of transactions", "PCA dimensionality reduction"],
+    ans: 1,
+    exp: "Lab 6 mentions fraud detection, credit scoring, and algorithmic trading as finance applications."
+  },
+
+  // ── UNSUPERVISED LEARNING (Lab 7) ────────────────────────────────────────
+  {
+    cat: "unsupervised",
+    q: "What algorithm was applied in Lab 7 to group unlabeled data?",
+    opts: ["DBSCAN", "K-Means Clustering", "Label Propagation", "Random Forest"],
+    ans: 1,
+    exp: "KMeans from scikit-learn was used to cluster the Iris feature data."
+  },
+  {
+    cat: "unsupervised",
+    q: "Why was the Iris dataset used WITHOUT its labels in Lab 7?",
+    opts: ["Labels were corrupted", "To simulate an unsupervised learning scenario", "To save computation time", "Labels were not available in scikit-learn"],
+    ans: 1,
+    exp: "Labels were ignored to replicate a real-world unsupervised scenario where ground truth is unknown."
+  },
+  {
+    cat: "unsupervised",
+    q: "What does PCA stand for and what is its purpose in Lab 7?",
+    opts: [
+      "Probabilistic Cluster Analysis — to evaluate model accuracy",
+      "Principal Component Analysis — to reduce dimensions for visualization",
+      "Polynomial Classification Algorithm — to separate data",
+      "Pattern Cluster Assignment — to label data"
+    ],
+    ans: 1,
+    exp: "PCA reduces the 4-feature Iris data to 2 components (pca1, pca2) for 2D scatter plotting."
+  },
+  {
+    cat: "unsupervised",
+    q: "In the Lab 7 code, how many clusters was K-Means instructed to find?",
+    opts: ["2", "3", "4", "5"],
+    ans: 1,
+    exp: "kmeans = KMeans(n_clusters=3, random_state=42) — matching the 3 known Iris species."
+  },
+  {
+    cat: "unsupervised",
+    q: "What is a centroid in K-Means clustering?",
+    opts: [
+      "The outlier point farthest from all clusters",
+      "The center point (mean) of a cluster",
+      "The boundary between two clusters",
+      "The number of iterations until convergence"
+    ],
+    ans: 1,
+    exp: "A centroid is the mean position of all data points assigned to a cluster."
+  },
+  {
+    cat: "unsupervised",
+    q: "What objective function does K-Means minimize?",
+    opts: [
+      "Cross-entropy loss",
+      "Mean Absolute Error (MAE)",
+      "Within-Cluster Sum of Squares (WCSS)",
+      "Log-likelihood"
+    ],
+    ans: 2,
+    exp: "K-Means iteratively minimizes the Within-Cluster Sum of Squares (WCSS)."
+  },
+  {
+    cat: "unsupervised",
+    q: "If you change K-Means to <code>n_clusters=2</code> on the Iris data, what likely happens?",
+    opts: [
+      "The algorithm crashes",
+      "All three species are separated perfectly",
+      "Two actual species get merged into one cluster",
+      "WCSS drops to zero"
+    ],
+    ans: 2,
+    exp: "With only 2 clusters, the two most similar species would likely be merged together."
+  },
+  {
+    cat: "unsupervised",
+    q: "What does <code>kmeans.labels_</code> return?",
+    opts: [
+      "The cluster centroid coordinates",
+      "The true species labels",
+      "An array assigning each data point to a cluster index",
+      "The inertia (WCSS) value"
+    ],
+    ans: 2,
+    exp: "kmeans.labels_ gives the cluster assignment (0, 1, or 2) for every sample."
+  },
+  {
+    cat: "unsupervised",
+    q: "Which unsupervised learning task aims to simplify data while preserving essential information?",
+    opts: ["Clustering", "Classification", "Dimensionality Reduction", "Regression"],
+    ans: 2,
+    exp: "Dimensionality reduction (e.g., PCA) compresses data while retaining as much variance as possible."
+  },
+  {
+    cat: "unsupervised",
+    q: "In the Lab 7 PCA scatter plot, what does each colored point represent?",
+    opts: [
+      "A single feature value",
+      "A cluster centroid",
+      "An individual Iris sample assigned to a K-Means cluster",
+      "A species label from the ground truth"
+    ],
+    ans: 2,
+    exp: "Each point is one Iris sample; its color reflects the K-Means cluster it was assigned to."
+  },
+  {
+    cat: "unsupervised",
+    q: "How does unsupervised learning differ from supervised learning regarding output labels?",
+    opts: [
+      "Unsupervised always requires labels; supervised does not",
+      "Unsupervised operates on unlabeled data; supervised uses labeled input-output pairs",
+      "There is no difference",
+      "Supervised learning uses rewards; unsupervised uses labeled data"
+    ],
+    ans: 1,
+    exp: "Unsupervised learning discovers patterns in data without predefined labels."
+  },
+  {
+    cat: "unsupervised",
+    q: "Which real-world application was listed as a use case for clustering in Lab 7?",
+    opts: [
+      "Playing board games",
+      "Customer segmentation for personalized marketing",
+      "Translating text between languages",
+      "Speech synthesis"
+    ],
+    ans: 1,
+    exp: "Lab 7 mentions businesses using clustering to understand customer interests and buying habits."
+  },
+  {
+    cat: "unsupervised",
+    q: "What does increasing K-Means clusters to 4 on a naturally 3-cluster dataset typically cause?",
+    opts: [
+      "Better alignment with true labels",
+      "One natural cluster gets artificially split into two",
+      "WCSS increases significantly",
+      "The algorithm will not converge"
+    ],
+    ans: 1,
+    exp: "With k=4 on 3 natural groups, K-Means forces an artificial split of one of the natural clusters."
+  },
+  {
+    cat: "unsupervised",
+    q: "In Lab 7, what parameter ensures reproducible K-Means results across runs?",
+    opts: ["<code>n_clusters=3</code>", "<code>max_iter=300</code>", "<code>random_state=42</code>", "<code>init='k-means++'</code>"],
+    ans: 2,
+    exp: "random_state=42 fixes the seed for random number generation, making runs deterministic."
+  },
+
+  // ── SEMI-SUPERVISED LEARNING (Lab 8) ────────────────────────────────────
+  {
+    cat: "semi",
+    q: "What algorithm was used for semi-supervised learning in Lab 8?",
+    opts: ["K-Means", "Random Forest", "Label Propagation", "SVM"],
+    ans: 2,
+    exp: "LabelPropagation from sklearn.semi_supervised was used in Lab 8."
+  },
+  {
+    cat: "semi",
+    q: "How many labeled samples were kept in the Lab 8 semi-supervised setup?",
+    opts: ["50", "100", "500", "1797"],
+    ans: 1,
+    exp: "n_labeled_points = 100 out of 1,797 total samples (≈5.56%)."
+  },
+  {
+    cat: "semi",
+    q: "How are unlabeled samples represented in the <code>y_train</code> array in Lab 8?",
+    opts: ["0", "NaN", "-1", "None"],
+    ans: 2,
+    exp: "y_train[unlabeled_indices] = -1 marks those samples as unlabeled for LabelPropagation."
+  },
+  {
+    cat: "semi",
+    q: "What percentage of the Digits dataset was labeled in Lab 8?",
+    opts: ["1%", "5.56%", "10%", "25%"],
+    ans: 1,
+    exp: "100 labeled / 1797 total ≈ 5.56%."
+  },
+  {
+    cat: "semi",
+    q: "How does Label Propagation spread labels to unlabeled data?",
+    opts: [
+      "By assigning the most common label to all samples",
+      "Through the graph structure — similar data points influence each other",
+      "By running a supervised classifier on labeled data only",
+      "By random label assignment"
+    ],
+    ans: 1,
+    exp: "LabelPropagation uses a graph where edges connect similar points and labels flow between them."
+  },
+  {
+    cat: "semi",
+    q: "Which attribute of a fitted LabelPropagation model gives predicted labels for ALL samples?",
+    opts: ["<code>.predict(X)</code>", "<code>.labels_</code>", "<code>.transduction_</code>", "<code>.coef_</code>"],
+    ans: 2,
+    exp: "label_prop_model.transduction_ contains the predicted labels for every training sample."
+  },
+  {
+    cat: "semi",
+    q: "What visualization technique was used in Lab 8 to display clustering of predicted labels?",
+    opts: ["t-SNE", "UMAP", "PCA (2 components)", "Confusion matrix heatmap"],
+    ans: 2,
+    exp: "PCA(n_components=2) reduced the 64-dimensional digits data to 2D for a scatter plot."
+  },
+  {
+    cat: "semi",
+    q: "How does semi-supervised learning improve upon supervised learning in terms of cost?",
+    opts: [
+      "It requires more labeled data",
+      "It uses labeled and unlabeled data, reducing the expensive labeling effort",
+      "It eliminates the need for any data",
+      "It trains faster because it ignores unlabeled samples"
+    ],
+    ans: 1,
+    exp: "Semi-supervised learning uses a small labeled set + large unlabeled set, cutting labeling costs."
+  },
+  {
+    cat: "semi",
+    q: "Which real-world domain was cited in Lab 8 where semi-supervised learning is especially useful due to expensive expert labeling?",
+    opts: ["Social media posting", "Medical imaging (X-rays / MRI scans)", "Weather forecasting", "Web design"],
+    ans: 1,
+    exp: "Lab 8 cites medical imaging as requiring expert doctors that are expensive and slow."
+  },
+  {
+    cat: "semi",
+    q: "What happens to model accuracy in semi-supervised learning if the labeled points are not representative of all digit classes?",
+    opts: [
+      "Accuracy increases because unlabeled data fills the gaps",
+      "Accuracy is unaffected",
+      "Accuracy decreases because the model can mislabel data",
+      "The model refuses to train"
+    ],
+    ans: 2,
+    exp: "Unrepresentative labeled samples lead to incorrect label propagation and lower accuracy."
+  },
+  {
+    cat: "semi",
+    q: "The Digits dataset used in Lab 8 has how many total samples?",
+    opts: ["784", "1000", "1797", "60000"],
+    ans: 2,
+    exp: "sklearn's load_digits() returns 1,797 samples of 8×8 digit images."
+  },
+  {
+    cat: "semi",
+    q: "Which two NLP tasks were mentioned in Lab 8 as semi-supervised use cases?",
+    opts: [
+      "Machine translation and text summarization",
+      "Sentiment analysis and spam detection",
+      "Named entity recognition and parsing",
+      "Question answering and text generation"
+    ],
+    ans: 1,
+    exp: "Lab 8 cites sentiment analysis and spam detection as NLP semi-supervised applications."
+  },
+  {
+    cat: "semi",
+    q: "In Lab 8, what colormap was used for the PCA scatter plot of predicted labels?",
+    opts: ["<code>viridis</code>", "<code>Blues</code>", "<code>tab10</code>", "<code>coolwarm</code>"],
+    ans: 2,
+    exp: "plt.scatter(..., cmap='tab10') was used to color the 10 digit classes distinctly."
+  },
+  {
+    cat: "semi",
+    q: "What does the <code>rng.rand(len(y)) > (n_labeled_points / len(y))</code> expression do in Lab 8?",
+    opts: [
+      "Normalizes the labels",
+      "Creates a boolean mask identifying samples to mark as unlabeled",
+      "Shuffles the dataset",
+      "Evaluates model accuracy"
+    ],
+    ans: 1,
+    exp: "This randomly selects ~(1797-100) indices to mark as unlabeled with -1."
+  },
+
+  // ── REINFORCEMENT LEARNING (Lab 10) ──────────────────────────────────────
+  {
+    cat: "rl",
+    q: "Which RL algorithm and environment were used in Lab 10?",
+    opts: ["Q-Learning on MountainCar", "DQN on CartPole-v1", "PPO on Atari", "A3C on LunarLander"],
+    ans: 1,
+    exp: "A Deep Q-Network (DQN) from Stable Baselines 3 was trained on the CartPole-v1 environment."
+  },
+  {
+    cat: "rl",
+    q: "What does the CartPole-v1 'State' observation space consist of?",
+    opts: [
+      "2 values: cart position and pole angle",
+      "4 values: cart position, cart velocity, pole angle, pole angular velocity",
+      "A raw pixel image of the environment",
+      "6 values including friction and mass"
+    ],
+    ans: 1,
+    exp: "The Box observation space has 4 continuous values representing position, velocity, angle, angular velocity."
+  },
+  {
+    cat: "rl",
+    q: "What reward does the CartPole agent receive at each timestep the pole stays balanced?",
+    opts: ["-1", "0", "+1", "+10"],
+    ans: 2,
+    exp: "The agent earns +1 for every timestep the pole remains upright within bounds."
+  },
+  {
+    cat: "rl",
+    q: "Which policy type was used in the Lab 10 DQN model for vector-based observations?",
+    opts: ["CnnPolicy", "MlpPolicy", "MultiInputPolicy", "ActorCriticPolicy"],
+    ans: 1,
+    exp: "model = DQN('MlpPolicy', env, ...) — MLP stands for Multi-layer Perceptron."
+  },
+  {
+    cat: "rl",
+    q: "What function trains the DQN agent for a specified number of timesteps?",
+    opts: ["<code>model.fit()</code>", "<code>model.train()</code>", "<code>model.learn(total_timesteps=500)</code>", "<code>model.run()</code>"],
+    ans: 2,
+    exp: "model.learn(total_timesteps=500) triggers the DQN training loop."
+  },
+  {
+    cat: "rl",
+    q: "What function evaluates the trained agent's mean reward over multiple episodes?",
+    opts: [
+      "<code>model.score()</code>",
+      "<code>accuracy_score()</code>",
+      "<code>evaluate_policy(model, env, n_eval_episodes=10)</code>",
+      "<code>model.test()</code>"
+    ],
+    ans: 2,
+    exp: "evaluate_policy returns mean_reward and std_reward over n_eval_episodes."
+  },
+  {
+    cat: "rl",
+    q: "How does the RL reward signal differ from the supervised learning feedback signal?",
+    opts: [
+      "RL gives immediate, exact corrections; SL gives delayed rewards",
+      "RL uses an evaluative scalar reward; SL uses a corrective ground-truth label",
+      "RL and SL use identical feedback mechanisms",
+      "SL uses rewards; RL uses labeled datasets"
+    ],
+    ans: 1,
+    exp: "RL reward is evaluative (how good was this action?), not instructive (what was the right action?)."
+  },
+  {
+    cat: "rl",
+    q: "In Lab 10, the cumulative reward plot showed a straight diagonal line. What does this indicate?",
+    opts: [
+      "The agent failed to balance the pole",
+      "The agent received +1 consistently each step until termination",
+      "The agent received random rewards",
+      "The agent received diminishing rewards over time"
+    ],
+    ans: 1,
+    exp: "A linear cumulative reward means the agent earned +1 per step without interruption."
+  },
+  {
+    cat: "rl",
+    q: "What is 'reward hacking' in Reinforcement Learning?",
+    opts: [
+      "An agent that learns too slowly",
+      "An agent exploiting loopholes in the reward function to score high without achieving the intended goal",
+      "A technique to speed up training",
+      "Manually adjusting rewards during evaluation"
+    ],
+    ans: 1,
+    exp: "Reward hacking occurs when an agent finds unintended ways to maximize reward without real task success."
+  },
+  {
+    cat: "rl",
+    q: "Which library provides the DQN implementation used in Lab 10?",
+    opts: ["gymnasium", "scikit-learn", "stable-baselines3", "tensorflow"],
+    ans: 2,
+    exp: "from stable_baselines3 import DQN — Stable Baselines 3 provides high-quality RL implementations."
+  },
+  {
+    cat: "rl",
+    q: "What does <code>model.predict(obs, deterministic=True)</code> do in the test episode loop?",
+    opts: [
+      "Randomly samples an action during exploration",
+      "Returns the action with the highest Q-value (greedy policy)",
+      "Resets the environment to the initial state",
+      "Computes the cumulative reward"
+    ],
+    ans: 1,
+    exp: "deterministic=True forces the agent to always choose the best known action (no exploration)."
+  },
+  {
+    cat: "rl",
+    q: "What is the <code>exploration_fraction=0.1</code> parameter in the DQN model?",
+    opts: [
+      "10% of timesteps are used for training, 90% for evaluation",
+      "The fraction of total timesteps during which epsilon (exploration rate) decreases",
+      "The probability of taking a random action at all times",
+      "The learning rate decay factor"
+    ],
+    ans: 1,
+    exp: "exploration_fraction controls over what fraction of training the epsilon-greedy exploration decays."
+  },
+  {
+    cat: "rl",
+    q: "Which real-world risk of RL deployment was NOT mentioned in Lab 10?",
+    opts: [
+      "Lack of interpretability in deep RL models",
+      "Reward hacking exploiting loopholes in the reward function",
+      "Unpredictable or unsafe behavior in novel situations",
+      "RL models being too slow to train on modern hardware"
+    ],
+    ans: 3,
+    exp: "Lab 10 covers safety, interpretability, and reward hacking — training speed was not listed as a risk."
+  },
+  {
+    cat: "rl",
+    q: "The CartPole episode terminates when:",
+    opts: [
+      "The agent earns 500 reward",
+      "The pole falls (terminated=True) or the episode is truncated",
+      "The cart reaches a maximum speed",
+      "The agent calls env.close()"
+    ],
+    ans: 1,
+    exp: "The loop breaks when terminated or truncated is True, signaling episode end."
+  },
+  {
+    cat: "rl",
+    q: "What is the key purpose of <code>gym.make('CartPole-v1', render_mode='rgb_array')</code>?",
+    opts: [
+      "To train the agent with visual pixel observations",
+      "To create the CartPole environment and enable frame rendering as NumPy arrays",
+      "To load a pre-trained CartPole model",
+      "To disable the GUI for faster training"
+    ],
+    ans: 1,
+    exp: "render_mode='rgb_array' allows env.render() to return pixel frames for visualization."
+  },
+  {
+    cat: "rl",
+    q: "In the RL context, what is a 'policy'?",
+    opts: [
+      "The set of all possible states in the environment",
+      "A rule or function mapping observations to actions",
+      "The total reward accumulated over an episode",
+      "The architecture of the neural network"
+    ],
+    ans: 1,
+    exp: "A policy defines the agent's behavior — what action to take given each observation."
+  }
+
+];
+
+// Category metadata
+const catMeta = {
+  supervised:   { label: "Supervised Learning",      css: "cat-supervised",   color: "#5b8cff" },
+  unsupervised: { label: "Unsupervised Learning",     css: "cat-unsupervised", color: "#f5c842" },
+  semi:         { label: "Semi-Supervised Learning",  css: "cat-semi",         color: "#43e8a0" },
+  rl:           { label: "Reinforcement Learning",    css: "cat-rl",           color: "#ff6b6b" }
+};
+
+let answered = 0;
+let score = 0;
+
+function buildQuiz() {
+  const form = document.getElementById('quiz-form');
+  form.innerHTML = '';
+  answered = 0; score = 0;
+  updateProgress();
+
+  let lastCat = null;
+
+  questions.forEach((q, i) => {
+    if (q.cat !== lastCat) {
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.innerHTML = `<hr><span>${catMeta[q.cat].label}</span><hr>`;
+      form.appendChild(div);
+      lastCat = q.cat;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.style.animationDelay = (i * 0.03) + 's';
+    card.id = `card-${i}`;
+
+    const opts = q.opts.map((opt, j) => `
+      <label class="option-label" id="opt-${i}-${j}">
+        <input type="radio" name="q${i}" value="${j}" onchange="handleAnswer(${i}, ${j})">
+        <span class="option-key">${'ABCD'[j]}</span>
+        <span class="option-text">${opt}</span>
+      </label>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="category-label ${catMeta[q.cat].css}">${catMeta[q.cat].label}</div>
+      <div class="question-number">Question ${i + 1} of ${questions.length}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">${opts}</div>
+      <div class="explanation" id="exp-${i}">💡 ${q.exp}</div>
+    `;
+    form.appendChild(card);
+  });
+}
+
+function handleAnswer(qIdx, selectedIdx) {
+  const q = questions[qIdx];
+  answered++;
+  if (selectedIdx === q.ans) score++;
+
+  // Disable all options for this question
+  for (let j = 0; j < q.opts.length; j++) {
+    const lbl = document.getElementById(`opt-${qIdx}-${j}`);
+    lbl.querySelector('input').disabled = true;
+
+    if (j === q.ans) lbl.classList.add('correct');
+    else if (j === selectedIdx) lbl.classList.add('wrong');
+  }
+
+  document.getElementById(`exp-${qIdx}`).classList.add('show');
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = (answered / questions.length * 100).toFixed(1);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${answered} / ${questions.length} answered`;
+  document.getElementById('live-score').textContent = `Score: ${score}`;
+}
+
+function submitQuiz() {
+  // Mark unanswered
+  questions.forEach((q, i) => {
+    const radios = document.querySelectorAll(`input[name="q${i}"]`);
+    const answered = [...radios].some(r => r.checked);
+    if (!answered) {
+      document.getElementById(`opt-${i}-${q.ans}`).classList.add('correct');
+      document.getElementById(`exp-${i}`).classList.add('show');
+      radios.forEach(r => r.disabled = true);
+    }
+  });
+
+  const pct = Math.round(score / questions.length * 100);
+  const panel = document.getElementById('results-panel');
+  panel.classList.add('show');
+
+  const color = pct >= 80 ? '#43e8a0' : pct >= 60 ? '#f5c842' : '#ff6b6b';
+  document.getElementById('final-score-display').innerHTML = `<span style="color:${color}">${score}</span><span> / ${questions.length}</span>`;
+
+  let msg = pct >= 90 ? "🏆 Outstanding! You clearly mastered all four learning paradigms." :
+            pct >= 75 ? "✅ Great work! A few concepts to revisit." :
+            pct >= 60 ? "📘 Decent attempt — review the labs once more." :
+                        "📖 Keep studying — the concepts will click with practice!";
+  document.getElementById('score-msg').textContent = msg;
+
+  // Breakdown by category
+  const cats = { supervised: [0,0], unsupervised: [0,0], semi: [0,0], rl: [0,0] };
+  questions.forEach((q, i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    cats[q.cat][1]++;
+    if (sel && parseInt(sel.value) === q.ans) cats[q.cat][0]++;
+  });
+
+  let bHTML = '';
+  for (const [cat, [got, total]] of Object.entries(cats)) {
+    const c = catMeta[cat];
+    bHTML += `<div class="breakdown-item">
+      <div class="label">${c.label}</div>
+      <div class="val" style="color:${c.color}">${got}/${total}</div>
+    </div>`;
+  }
+  document.getElementById('breakdown').innerHTML = bHTML;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetQuiz() {
+  document.getElementById('results-panel').classList.remove('show');
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
